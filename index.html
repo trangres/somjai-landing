@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="สมใจใบเสร็จ — ระบบออกใบเสร็จและ POS สำหรับร้านค้าไทย รองรับ PromptPay VAT 7% ใบกำกับภาษี">
+<meta name="keywords" content="ใบเสร็จออนไลน์, โปรแกรมออกใบเสร็จ, POS ร้านค้า, ใบกำกับภาษี, PromptPay">
+<title>สมใจใบเสร็จ — ออกใบเสร็จได้ใน 30 วินาที</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bl:#1152ab;--bld:#0a3d80;--blm:#4a8fd4;--bll:#eff6ff;
+  --gn:#166534;--gnl:#dcfce7;
+  --rd:#991b1b;--rdl:#fee2e2;
+  --am:#92400e;--aml:#fef3c7;
+  --t:#0f172a;--t2:#475569;--t3:#94a3b8;
+  --bg:#f0f6ff;--bg2:#fff;--bd:#e2e8f0;--bd2:#bfdbfe
+}
+html{scroll-behavior:smooth}
+body{font-family:'Sarabun','Noto Sans Thai',sans-serif;background:var(--bg2);color:var(--t)}
+
+/* NAV */
+nav{position:sticky;top:0;z-index:100;background:rgba(255,255,255,0.95);backdrop-filter:blur(12px);border-bottom:1px solid var(--bd);padding:0 24px;height:64px;display:flex;align-items:center;justify-content:space-between}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none}
+.logo-box{width:36px;height:36px;background:var(--bld);border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.logo-box svg{width:18px;height:18px}
+.brand-main{font-size:16px;font-weight:800;color:var(--t);line-height:1.2}
+.brand-main span{color:var(--bl)}
+.brand-sub{font-size:10px;color:var(--t3)}
+.nav-links{display:flex;align-items:center;gap:8px}
+.nav-link{font-size:13px;font-weight:500;color:var(--t2);text-decoration:none;padding:8px 14px;border-radius:9px;transition:all 0.15s}
+.nav-link:hover{background:var(--bll);color:var(--bl)}
+.nav-cta{font-size:13px;font-weight:700;padding:9px 20px;border-radius:10px;border:none;background:var(--bl);color:#fff;cursor:pointer;text-decoration:none;transition:all 0.15s}
+.nav-cta:hover{background:var(--bld);transform:translateY(-1px)}
+@media(max-width:600px){.nav-links .nav-link{display:none}}
+
+/* HERO */
+.hero{background:var(--bld);padding:80px 24px 64px;text-align:center;position:relative;overflow:hidden}
+.hero::before{content:'';position:absolute;top:0;left:0;right:0;height:4px;background:linear-gradient(90deg,#60a5fa,#38bdf8,#34d399,#60a5fa);background-size:200% 100%;animation:shimmer 3s linear infinite}
+@keyframes shimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}
+.hero-inner{max-width:800px;margin:0 auto}
+.hero-badge{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,0.12);border:1px solid rgba(255,255,255,0.2);border-radius:20px;padding:5px 14px;font-size:12px;color:#bfdbfe;margin-bottom:20px}
+.hero-dot{width:7px;height:7px;border-radius:50%;background:#4ade80;animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:0.5}}
+.hero h1{font-size:clamp(32px,6vw,56px);font-weight:800;color:#fff;line-height:1.15;margin-bottom:10px}
+.hero h1 span{color:#93c5fd}
+.hero-pill{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,0.1);border:1px solid rgba(255,255,255,0.18);border-radius:10px;padding:6px 14px;margin-bottom:14px}
+.hero-pill-name{font-size:13px;font-weight:700;color:#fff}
+.hero-pill-tag{font-size:11px;color:#93c5fd}
+.hero p{font-size:clamp(14px,2vw,17px);color:#bfdbfe;line-height:1.7;margin-bottom:28px;max-width:520px;margin-left:auto;margin-right:auto}
+.hero-btns{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-bottom:10px}
+.btn-primary{padding:14px 36px;font-size:15px;font-weight:800;border-radius:14px;border:none;background:#fff;color:var(--bld);cursor:pointer;text-decoration:none;transition:all 0.2s;display:inline-block}
+.btn-primary:hover{background:#e0eeff;transform:translateY(-2px);box-shadow:0 8px 24px rgba(0,0,0,0.2)}
+.btn-secondary{padding:14px 28px;font-size:15px;font-weight:600;border-radius:14px;border:2px solid rgba(255,255,255,0.3);background:transparent;color:#fff;cursor:pointer;text-decoration:none;transition:all 0.2s;display:inline-block}
+.btn-secondary:hover{background:rgba(255,255,255,0.1)}
+.hero-note{font-size:12px;color:#93c5fd;margin-bottom:36px}
+.hero-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;max-width:420px;margin:36px auto 0;padding-top:32px;border-top:1px solid rgba(255,255,255,0.12)}
+.stat-n{font-size:clamp(22px,4vw,30px);font-weight:800;color:#fff}
+.stat-l{font-size:11px;color:#93c5fd;margin-top:3px}
+
+/* SECTIONS */
+.section{padding:72px 24px}
+.section-inner{max-width:1040px;margin:0 auto}
+.section-center{text-align:center;margin-bottom:48px}
+.section-center h2{font-size:clamp(24px,4vw,36px);font-weight:800;color:var(--t);margin-bottom:8px}
+.section-center p{font-size:15px;color:var(--t2);line-height:1.6}
+.alt-bg{background:var(--bg)}
+
+/* STEPS */
+.steps-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:20px}
+.step-card{background:#fff;border:2px solid var(--bd2);border-radius:16px;padding:28px;transition:transform 0.2s}
+.step-card:hover{transform:translateY(-3px)}
+.step-num{width:40px;height:40px;border-radius:50%;background:var(--bl);color:#fff;font-size:16px;font-weight:800;display:flex;align-items:center;justify-content:center;margin-bottom:14px}
+.step-card h3{font-size:15px;font-weight:700;color:var(--t);margin-bottom:6px}
+.step-card p{font-size:13px;color:var(--t2);line-height:1.6}
+
+/* RECEIPT MOCKUP */
+.receipt-showcase{display:grid;grid-template-columns:1fr 1fr;gap:32px;align-items:center}
+@media(max-width:768px){.receipt-showcase{grid-template-columns:1fr}}
+.receipt-desc h3{font-size:22px;font-weight:800;color:var(--t);margin-bottom:12px}
+.receipt-desc p{font-size:14px;color:var(--t2);line-height:1.7;margin-bottom:16px}
+.check-list{list-style:none}
+.check-list li{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--t2);padding:5px 0}
+.ck{width:20px;height:20px;border-radius:50%;background:var(--gnl);border:1.5px solid #86efac;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.receipt-mock{background:#fff;border-radius:16px;border:2px solid var(--bd2);padding:20px;box-shadow:0 12px 40px rgba(17,82,171,0.12)}
+.r-hdr{background:var(--bld);border-radius:10px;padding:14px;margin-bottom:14px}
+.r-shop{font-size:13px;font-weight:700;color:#fff}
+.r-det{font-size:10px;color:#93c5fd;line-height:1.6;margin-top:3px}
+.r-meta{display:flex;justify-content:space-between;align-items:flex-start}
+.r-badge{display:inline-block;font-size:10px;font-weight:700;background:var(--gnl);color:var(--gn);padding:2px 9px;border-radius:10px}
+.r-no{font-size:10px;color:#93c5fd;margin-top:3px}
+.r-brand{display:inline-flex;align-items:center;gap:3px;background:rgba(255,255,255,0.12);border-radius:5px;padding:2px 7px;margin-top:6px}
+.r-brand span{font-size:9px;color:#bfdbfe}
+.r-item{display:flex;justify-content:space-between;font-size:12px;padding:5px 0;border-bottom:1px solid #f1f5f9;color:var(--t2)}
+.r-item:last-child{border:none}
+.vt{font-size:8px;font-weight:700;background:var(--bll);color:var(--bl);padding:0 4px;border-radius:3px;margin-left:4px}
+.r-totals{margin-top:8px}
+.r-row{display:flex;justify-content:space-between;font-size:12px;color:var(--t2);padding:2px 0}
+.r-grand{display:flex;justify-content:space-between;font-size:15px;font-weight:800;color:var(--t);border-top:2px solid var(--bd2);padding-top:8px;margin-top:6px}
+.r-grand span:last-child{color:var(--bl)}
+.r-qr{display:flex;justify-content:center;padding:10px 0}
+.r-footer{text-align:center;font-size:11px;color:var(--t3);border-top:1px dashed var(--bd);padding-top:10px;line-height:1.7}
+
+/* FEATURES */
+.feat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px}
+.feat-card{background:#fff;border:2px solid var(--bd2);border-radius:14px;padding:22px;transition:transform 0.2s}
+.feat-card:hover{transform:translateY(-2px);border-color:var(--bl)}
+.feat-icon{width:40px;height:40px;background:var(--bll);border-radius:10px;display:flex;align-items:center;justify-content:center;margin-bottom:12px}
+.feat-card h3{font-size:14px;font-weight:700;color:var(--t);margin-bottom:4px}
+.feat-card p{font-size:12px;color:var(--t2);line-height:1.5}
+
+/* COMPARE */
+.compare-wrap{border-radius:16px;overflow:hidden;border:2px solid var(--bd2)}
+.compare-head{display:grid;grid-template-columns:1fr 120px 120px}
+.ch-cell{padding:14px;text-align:center;font-size:13px}
+.ch-cell.feat-col{text-align:left;font-size:12px;font-weight:700;color:var(--t3);text-transform:uppercase;letter-spacing:0.05em}
+.ch-cell.free-col{border-left:1px solid var(--bd);background:#f8fafc}
+.ch-cell.paid-col{border-left:1px solid var(--bd2);background:var(--bld);color:#fff}
+.ch-name{font-weight:700}
+.ch-price{font-size:22px;font-weight:800}
+.ch-per{font-size:11px;opacity:0.7}
+.compare-row{display:grid;grid-template-columns:1fr 120px 120px;border-top:1px solid #f1f5f9}
+.compare-row:nth-child(even){background:#fafcff}
+.cr-cell{padding:11px 14px;font-size:13px;color:var(--t2);display:flex;align-items:center}
+.cr-cell.free-col{justify-content:center;border-left:1px solid #f1f5f9}
+.cr-cell.paid-col{justify-content:center;border-left:1px solid var(--bd2);background:rgba(17,82,171,0.03)}
+.ck2{width:20px;height:20px;border-radius:50%;background:var(--gnl);border:1.5px solid #86efac;display:flex;align-items:center;justify-content:center}
+.cx2{width:20px;height:20px;border-radius:50%;background:#f1f5f9;border:1.5px solid var(--bd);display:flex;align-items:center;justify-content:center}
+.compare-cta{display:grid;grid-template-columns:1fr 120px 120px;border-top:2px solid var(--bd2);background:#f8fafc}
+.cta-cell{padding:14px;display:flex;align-items:center;justify-content:center;border-left:1px solid var(--bd)}
+.cta-cell:first-child{border-left:none}
+.cta-btn-free{font-size:12px;font-weight:700;padding:8px 16px;border-radius:9px;border:2px solid var(--bd2);background:transparent;color:var(--bl);cursor:pointer;text-decoration:none;display:inline-block;transition:all 0.15s}
+.cta-btn-free:hover{background:var(--bll)}
+.cta-btn-paid{font-size:12px;font-weight:700;padding:8px 16px;border-radius:9px;border:none;background:var(--bl);color:#fff;cursor:pointer;text-decoration:none;display:inline-block;transition:all 0.15s}
+.cta-btn-paid:hover{background:var(--bld)}
+
+/* PRICING */
+.pricing-sec{background:var(--bg)}
+.promo-bar{background:var(--aml);border:2px solid #fcd34d;border-radius:14px;padding:16px 20px;margin-bottom:24px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:14px}
+.promo-title{font-size:14px;font-weight:800;color:var(--am)}
+.promo-sub{font-size:12px;color:#92400e;margin-top:2px}
+.cd{display:flex;gap:6px;align-items:center}
+.cd-unit{text-align:center;background:rgba(120,53,15,0.12);border-radius:9px;padding:6px 10px;min-width:50px}
+.cd-n{font-size:20px;font-weight:800;color:var(--am);line-height:1;font-variant-numeric:tabular-nums}
+.cd-l{font-size:10px;color:#92400e;margin-top:2px}
+.cd-sep{font-size:18px;font-weight:700;color:var(--am)}
+.price-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px}
+.price-card{background:#fff;border:2px solid var(--bd2);border-radius:18px;padding:28px;transition:transform 0.2s}
+.price-card:hover{transform:translateY(-2px)}
+.price-card.featured{border-color:var(--bl);position:relative}
+.feat-badge{position:absolute;top:-14px;left:50%;transform:translateX(-50%);background:var(--rd);color:#fff;font-size:11px;font-weight:800;padding:4px 16px;border-radius:20px;white-space:nowrap;box-shadow:0 2px 8px rgba(0,0,0,0.15)}
+.plan-badge{display:inline-block;font-size:11px;font-weight:700;padding:3px 12px;border-radius:20px;margin-bottom:12px}
+.pb-free{background:var(--bll);color:var(--bl)}
+.pb-paid{background:var(--bl);color:#fff}
+.plan-name{font-size:17px;font-weight:800;color:var(--t);margin-bottom:6px}
+.price-row{display:flex;align-items:baseline;gap:8px;margin-bottom:4px}
+.price-old{font-size:16px;color:var(--t3);text-decoration:line-through}
+.price-new{font-size:36px;font-weight:800;color:var(--t)}
+.price-per{font-size:14px;color:var(--t3)}
+.price-save{display:inline-block;font-size:11px;font-weight:700;background:var(--rdl);color:var(--rd);padding:2px 10px;border-radius:20px;border:1.5px solid #fca5a5;margin-bottom:6px}
+.price-lock{font-size:12px;color:var(--t3);margin-bottom:8px}
+.price-trial{font-size:13px;color:var(--gn);font-weight:600;margin-bottom:16px}
+.price-feats{list-style:none;margin-bottom:20px}
+.price-feats li{display:flex;align-items:center;gap:9px;font-size:13px;color:var(--t2);padding:4px 0}
+.price-btn-free{width:100%;padding:13px;font-size:14px;font-weight:700;border-radius:12px;border:2px solid var(--bd2);background:transparent;color:var(--bl);cursor:pointer;transition:all 0.15s;text-align:center;display:block;text-decoration:none}
+.price-btn-free:hover{background:var(--bll)}
+.price-btn-paid{width:100%;padding:13px;font-size:14px;font-weight:700;border-radius:12px;border:none;background:var(--bl);color:#fff;cursor:pointer;transition:all 0.15s;text-align:center;display:block;text-decoration:none}
+.price-btn-paid:hover{background:var(--bld);transform:translateY(-1px)}
+.price-note{text-align:center;margin-top:14px;font-size:12px;color:var(--t3)}
+
+/* TESTIMONIALS */
+.testi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:20px}
+.testi-card{background:#fff;border:2px solid var(--bd2);border-radius:16px;padding:24px;transition:transform 0.2s}
+.testi-card:hover{transform:translateY(-2px)}
+.stars{color:#f59e0b;font-size:14px;letter-spacing:2px;margin-bottom:10px}
+.testi-text{font-size:14px;color:var(--t2);line-height:1.75;margin-bottom:16px}
+.testi-author{display:flex;align-items:center;gap:12px}
+.testi-av{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-size:14px;font-weight:800;flex-shrink:0}
+.testi-name{font-size:14px;font-weight:700;color:var(--t)}
+.testi-role{font-size:12px;color:var(--t3)}
+
+/* FOOTER CTA */
+.footer-cta{background:var(--bld);padding:80px 24px;text-align:center}
+.footer-cta-inner{max-width:600px;margin:0 auto}
+.footer-cta .brand-tag{font-size:13px;font-weight:700;color:#93c5fd;margin-bottom:8px}
+.footer-cta h2{font-size:clamp(24px,4vw,36px);font-weight:800;color:#fff;margin-bottom:10px}
+.footer-cta p{font-size:15px;color:#bfdbfe;line-height:1.7;margin-bottom:28px}
+.footer-cta-note{font-size:12px;color:#93c5fd;margin-top:10px}
+
+/* FOOTER */
+footer{background:var(--bld);border-top:1px solid rgba(255,255,255,0.08);padding:28px 24px}
+.footer-inner{max-width:1040px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:14px}
+.footer-brand-main{font-size:14px;font-weight:800;color:#fff}
+.footer-brand-main span{color:#93c5fd}
+.footer-brand-sub{font-size:11px;color:#4a8fd4}
+.footer-links{display:flex;gap:20px;flex-wrap:wrap}
+.footer-link{font-size:12px;color:#4a8fd4;text-decoration:none;transition:color 0.15s}
+.footer-link:hover{color:#fff}
+.footer-copy{font-size:12px;color:#4a8fd4}
+
+/* RESPONSIVE */
+@media(max-width:768px){
+  .hero{padding:60px 16px 48px}
+  .section{padding:52px 16px}
+  .compare-head,.compare-row,.compare-cta{grid-template-columns:1fr 90px 90px}
+  .ch-cell{padding:10px 6px}
+  .cr-cell{padding:9px 6px;font-size:12px}
+}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <a href="#" class="logo">
+    <div class="logo-box">
+      <svg viewBox="0 0 18 18" fill="none"><rect x="2" y="2" width="6" height="6" rx="1.5" fill="#fff"/><rect x="10" y="2" width="6" height="6" rx="1.5" fill="#93c5fd"/><rect x="2" y="10" width="6" height="6" rx="1.5" fill="#93c5fd"/><rect x="10" y="10" width="6" height="6" rx="1.5" fill="#fff"/></svg>
+    </div>
+    <div>
+      <div class="brand-main">สมใจ<span>ใบเสร็จ</span></div>
+      <div class="brand-sub">by ThaiReceipt · somjai.crosspointsol.com</div>
+    </div>
+  </a>
+  <div class="nav-links">
+    <a href="#features" class="nav-link">ฟีเจอร์</a>
+    <a href="#pricing" class="nav-link">ราคา</a>
+    <a href="#contact" class="nav-link">ติดต่อ</a>
+    <a href="/pos" class="nav-cta">ใช้งานฟรี</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-inner">
+    <div class="hero-badge"><div class="hero-dot"></div>ไม่ต้องติดตั้ง · ใช้งานได้ทันที</div>
+    <h1>ออกใบเสร็จ<br><span>ได้ใน 30 วินาที</span></h1>
+    <div class="hero-pill">
+      <svg width="14" height="14" viewBox="0 0 18 18" fill="none"><rect x="2" y="2" width="6" height="6" rx="1.5" fill="#fff"/><rect x="10" y="2" width="6" height="6" rx="1.5" fill="#93c5fd"/><rect x="2" y="10" width="6" height="6" rx="1.5" fill="#93c5fd"/><rect x="10" y="10" width="6" height="6" rx="1.5" fill="#fff"/></svg>
+      <span class="hero-pill-name">สมใจใบเสร็จ</span>
+      <span class="hero-pill-tag">· ได้ดั่งใจ ทุกใบเสร็จ</span>
+    </div>
+    <p>ระบบออกใบเสร็จและ POS สำหรับร้านค้าไทย<br>รองรับ PromptPay · VAT 7% · ใบกำกับภาษี ใช้ได้ทุกอุปกรณ์</p>
+    <div class="hero-btns">
+      <a href="/pos" class="btn-primary">เริ่มออกใบเสร็จฟรี</a>
+      <a href="#pricing" class="btn-secondary">ดูราคา ฿99/เดือน</a>
+    </div>
+    <div class="hero-note">ไม่ต้องสมัคร · ไม่ต้องใส่บัตรเครดิต · ใช้ได้ทันที</div>
+    <div class="hero-stats">
+      <div><div class="stat-n">30วิ</div><div class="stat-l">ออกใบเสร็จ</div></div>
+      <div><div class="stat-n">฿0</div><div class="stat-l">เริ่มต้น</div></div>
+      <div><div class="stat-n">A4</div><div class="stat-l">พิมพ์ได้ทันที</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section class="section">
+  <div class="section-inner">
+    <div class="section-center">
+      <h2>ใช้งานง่าย 3 ขั้นตอน</h2>
+      <p>ไม่ต้องฝึกอบรม ใช้ได้ทันทีบนมือถือ</p>
+    </div>
+    <div class="steps-grid">
+      <div class="step-card">
+        <div class="step-num">1</div>
+        <h3>เพิ่มสินค้า</h3>
+        <p>แตะเลือกสินค้าหรือพิมพ์ชื่อและราคาเอง รองรับ VAT per item และส่วนลด</p>
+      </div>
+      <div class="step-card">
+        <div class="step-num">2</div>
+        <h3>เลือกช่องทางชำระเงิน</h3>
+        <p>QR PromptPay สร้างอัตโนมัติมาตรฐาน BOT เงินสด หรือบัตร คำนวณเงินทอนทันที</p>
+      </div>
+      <div class="step-card">
+        <div class="step-num">3</div>
+        <h3>พิมพ์หรือส่งใบเสร็จ</h3>
+        <p>พิมพ์ A4 หรือดาวน์โหลด PDF ส่ง LINE ได้เลย รองรับใบกำกับภาษีเต็มรูปแบบ</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- RECEIPT SHOWCASE -->
+<section class="section alt-bg">
+  <div class="section-inner">
+    <div class="receipt-showcase">
+      <div class="receipt-desc">
+        <h3>ใบเสร็จสวยงาม พร้อมใช้ทันที</h3>
+        <p>ออกแบบมาให้พิมพ์ได้บน A4 หรือส่งเป็น PDF ผ่าน LINE รองรับทั้งใบเสร็จรับเงินและใบกำกับภาษีเต็มรูปแบบ</p>
+        <ul class="check-list">
+          <li><div class="ck"><svg width="10" height="10" viewBox="0 0 10 10" fill="none"><path d="M1.5 5l2.5 2.5L8.5 2" stroke="#16a34a" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>PromptPay QR มาตรฐาน BOT</li>
+          <li><div class="ck"><svg width="10" height="10" viewBox="0 0 10 10" fill="none"><path d="M1.5 5l2.5 2.5L8.5 2" stroke="#16a34a" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>VAT 7% คำนวณอัตโนมัติ</li>
+          <li><div class="ck"><svg width="10" height="10" viewBox="0 0 10 10" fill="none"><path d="M1.5 5l2.5 2.5L8.5 2" stroke="#16a34a" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>ข้อมูลผู้ซื้อ / Bill To</li>
+          <li><div class="ck"><svg width="10" height="10" viewBox="0 0 10 10" fill="none"><path d="M1.5 5l2.5 2.5L8.5 2" stroke="#16a34a" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>ส่วนลดและหลัง VAT</li>
+          <li><div class="ck"><svg width="10" height="10" viewBox="0 0 10 10" fill="none"><path d="M1.5 5l2.5 2.5L8.5 2" stroke="#16a34a" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>พิมพ์ A4 หรือดาวน์โหลด PDF</li>
+        </ul>
+      </div>
+      <div class="receipt-mock">
+        <div class="r-hdr">
+          <div class="r-meta">
+            <div>
+              <div class="r-shop">ร้านสมใจ</div>
+              <div class="r-det">456 ถ.เพชรบุรี กรุงเทพฯ 10400<br>เลขภาษี: 0105550012345</div>
+              <div class="r-brand"><svg width="9" height="9" viewBox="0 0 18 18" fill="none"><rect x="2" y="2" width="6" height="6" rx="1.5" fill="#fff"/><rect x="10" y="2" width="6" height="6" rx="1.5" fill="#93c5fd"/><rect x="2" y="10" width="6" height="6" rx="1.5" fill="#93c5fd"/><rect x="10" y="10" width="6" height="6" rx="1.5" fill="#fff"/></svg><span>สมใจใบเสร็จ</span></div>
+            </div>
+            <div style="text-align:right">
+              <span class="r-badge">ใบเสร็จรับเงิน</span>
+              <div class="r-no">INV000042</div>
+              <div class="r-no">19 เม.ย. 2568</div>
+            </div>
+          </div>
+        </div>
+        <div class="r-item"><span>กาแฟดำ ×2<span class="vt">VAT</span></span><span style="font-weight:600">฿90.00</span></div>
+        <div class="r-item"><span>ชาเขียว ×1</span><span style="font-weight:600">฿55.00</span></div>
+        <div class="r-item"><span>เค้กช็อคโกแลต ×1<span class="vt">VAT</span></span><span style="font-weight:600">฿120.00</span></div>
+        <div class="r-totals">
+          <div class="r-row"><span>ราคาสินค้า</span><span>฿265.00</span></div>
+          <div class="r-row"><span>VAT 7%</span><span>฿14.70</span></div>
+          <div class="r-grand"><span>รวมทั้งหมด</span><span>฿279.70</span></div>
+        </div>
+        <div class="r-qr">
+          <svg width="90" height="90" viewBox="0 0 80 80" fill="none">
+            <rect x="5" y="5" width="28" height="28" rx="3" fill="none" stroke="#1152ab" stroke-width="2.5"/>
+            <rect x="11" y="11" width="16" height="16" rx="1" fill="#1152ab"/>
+            <rect x="47" y="5" width="28" height="28" rx="3" fill="none" stroke="#1152ab" stroke-width="2.5"/>
+            <rect x="53" y="11" width="16" height="16" rx="1" fill="#1152ab"/>
+            <rect x="5" y="47" width="28" height="28" rx="3" fill="none" stroke="#1152ab" stroke-width="2.5"/>
+            <rect x="11" y="53" width="16" height="16" rx="1" fill="#1152ab"/>
+            <rect x="47" y="47" width="8" height="8" fill="#1152ab"/>
+            <rect x="59" y="59" width="8" height="8" fill="#1152ab"/>
+            <rect x="71" y="47" width="8" height="8" fill="#1152ab"/>
+          </svg>
+        </div>
+        <div class="r-footer">ขอบคุณที่ใช้บริการ / Thank you<br><span style="color:var(--bl);font-weight:600">สมใจใบเสร็จ · somjai.crosspointsol.com</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURES -->
+<section class="section" id="features">
+  <div class="section-inner">
+    <div class="section-center">
+      <h2>ฟีเจอร์ครบ ใช้งานง่าย</h2>
+      <p>ทุกอย่างที่ร้านค้าไทยต้องการ ไม่ต้องจ่ายแพง</p>
+    </div>
+    <div class="feat-grid">
+      <div class="feat-card">
+        <div class="feat-icon"><svg width="20" height="20" viewBox="0 0 20 20" fill="none"><rect x="1" y="4" width="18" height="12" rx="2.5" stroke="#1152ab" stroke-width="1.5"/><circle cx="14" cy="10" r="2.5" stroke="#1152ab" stroke-width="1.3"/><path d="M5 10h6" stroke="#1152ab" stroke-width="1.3" stroke-linecap="round"/></svg></div>
+        <h3>PromptPay QR</h3>
+        <p>สร้าง QR อัตโนมัติมาตรฐาน BOT รองรับทุกธนาคารกว่า 30 แห่ง</p>
+      </div>
+      <div class="feat-card">
+        <div class="feat-icon"><svg width="20" height="20" viewBox="0 0 20 20" fill="none"><rect x="2" y="2" width="16" height="16" rx="3" stroke="#1152ab" stroke-width="1.5"/><path d="M6 10h8M6 7h8M6 13h5" stroke="#1152ab" stroke-width="1.3" stroke-linecap="round"/></svg></div>
+        <h3>ใบกำกับภาษี</h3>
+        <p>ออกใบกำกับภาษีเต็มรูปแบบ VAT 7% ถูกต้องตามมาตรา 86/4</p>
+      </div>
+      <div class="feat-card">
+        <div class="feat-icon"><svg width="20" height="20" viewBox="0 0 20 20" fill="none"><rect x="1" y="6" width="18" height="10" rx="2" stroke="#1152ab" stroke-width="1.5"/><path d="M4 6V3h12v3" stroke="#1152ab" stroke-width="1.3"/><rect x="4" y="10" width="12" height="2.5" rx="0.5" fill="#1152ab"/></svg></div>
+        <h3>พิมพ์ A4 / PDF</h3>
+        <p>พิมพ์ได้ทันทีหรือส่ง PDF ผ่าน LINE ให้ลูกค้าได้เลย</p>
+      </div>
+      <div class="feat-card">
+        <div class="feat-icon"><svg width="20" height="20" viewBox="0 0 20 20" fill="none"><circle cx="10" cy="6" r="3.5" stroke="#1152ab" stroke-width="1.5"/><path d="M3 17c0-3.5 3.134-6 7-6s7 2.5 7 6" stroke="#1152ab" stroke-width="1.5" stroke-linecap="round"/></svg></div>
+        <h3>จัดการลูกค้า</h3>
+        <p>บันทึกข้อมูลลูกค้า เลขภาษี ที่อยู่ ออกใบกำกับให้องค์กรได้</p>
+      </div>
+      <div class="feat-card">
+        <div class="feat-icon"><svg width="20" height="20" viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="7" stroke="#1152ab" stroke-width="1.5"/><path d="M10 6v4.5l2.5 2" stroke="#1152ab" stroke-width="1.3" stroke-linecap="round"/></svg></div>
+        <h3>ประวัติรายการ</h3>
+        <p>ดูสถิติวัน/สัปดาห์/เดือน พิมพ์ซ้ำ และแก้ไขข้อมูลผู้ซื้อ</p>
+      </div>
+      <div class="feat-card">
+        <div class="feat-icon"><svg width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M4 14l4-4 3 3 5-6" stroke="#1152ab" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><rect x="1" y="1" width="18" height="18" rx="3" stroke="#1152ab" stroke-width="1.5"/></svg></div>
+        <h3>รายงานยอดขาย</h3>
+        <p>สรุปยอด VAT รวม และเฉลี่ยต่อบิล แยกตามช่วงเวลา</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- COMPARE TABLE -->
+<section class="section alt-bg">
+  <div class="section-inner">
+    <div class="section-center">
+      <h2>เปรียบเทียบฟีเจอร์</h2>
+      <p>ฟรีตลอดไป หรืออัปเกรดเพื่อฟีเจอร์เต็ม</p>
+    </div>
+    <div class="compare-wrap">
+      <div class="compare-head">
+        <div class="ch-cell feat-col">ฟีเจอร์</div>
+        <div class="ch-cell free-col"><div class="ch-name" style="color:#475569">Guest</div><div class="ch-price" style="color:#0f172a">฿0</div><div class="ch-per" style="color:#94a3b8">/เดือน</div></div>
+        <div class="ch-cell paid-col"><div style="font-size:10px;color:#93c5fd;margin-bottom:2px">ยอดนิยม</div><div class="ch-name">Member</div><div class="ch-price">฿99</div><div class="ch-per">/เดือน</div></div>
+      </div>
+      <div id="compare-rows"></div>
+      <div class="compare-cta">
+        <div class="cta-cell" style="border-left:none"></div>
+        <div class="cta-cell"><a href="/pos" class="cta-btn-free">เริ่มฟรี</a></div>
+        <div class="cta-cell" style="background:rgba(17,82,171,0.03)"><a href="/pos" class="cta-btn-paid">ทดลอง 14 วัน</a></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PRICING -->
+<section class="section pricing-sec" id="pricing">
+  <div class="section-inner">
+    <div class="section-center">
+      <h2>ราคาที่คุ้มค่า</h2>
+      <p>เริ่มใช้งานฟรี ไม่มีค่าใช้จ่ายซ่อนเร้น</p>
+    </div>
+    <div class="promo-bar">
+      <div>
+        <div class="promo-title">ราคาเปิดตัว · 100 ร้านแรกเท่านั้น</div>
+        <div class="promo-sub">เหลือ 87 ที่นั่ง · โปรโมชั่นหมดใน</div>
+      </div>
+      <div class="cd" id="countdown"></div>
+    </div>
+    <div class="price-cards">
+      <div class="price-card">
+        <div class="plan-badge pb-free">ฟรีตลอด</div>
+        <div class="plan-name">Guest</div>
+        <div class="price-row"><span class="price-new">฿0</span><span class="price-per">/เดือน</span></div>
+        <div style="font-size:13px;color:var(--t2);margin-bottom:16px">สำหรับร้านค้าที่เพิ่งเริ่มต้น</div>
+        <ul class="price-feats">
+          <li><div class="ck2"><svg width="10" height="10" viewBox="0 0 10 10" fill="none"><path d="M1.5 5l2.5 2.5L8.5 2" stroke="#16a34a" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>PromptPay QR + ใบเสร็จ A4</li>
+          <li><div class="ck2"><svg width="10" height="10" viewBox="0 0 10 10" fill="none"><path d="M1.5 5l2.5 2.5L8.5 2" stroke="#16a34a" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>สินค้าสูงสุด 10 รายการ</li>
+          <li><div class="ck2"><svg width="10" height="10" viewBox="0 0 10 10" fill="none"><path d="M1.5 5l2.5 2.5L8.5 2" stroke="#16a34a" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>ลูกค้าสูงสุด 3 ราย</li>
+          <li><div class="cx2"><svg width="8" height="8" viewBox="0 0 8 8" fill="none"><path d="M1.5 1.5l5 5M6.5 1.5l-5 5" stroke="#94a3b8" stroke-width="1.3" stroke-linecap="round"/></svg></div><span style="color:var(--t3)">ใบกำกับภาษี</span></li>
+          <li><div class="cx2"><svg width="8" height="8" viewBox="0 0 8 8" fill="none"><path d="M1.5 1.5l5 5M6.5 1.5l-5 5" stroke="#94a3b8" stroke-width="1.3" stroke-linecap="round"/></svg></div><span style="color:var(--t3)">รายงานยอดขาย</span></li>
+        </ul>
+        <a href="/pos" class="price-btn-free">เริ่มใช้งานฟรี</a>
+      </div>
+      <div class="price-card featured">
+        <div class="feat-badge">ยอดนิยม · 100 ร้านแรก</div>
+        <div class="plan-badge pb-paid">ราคาเปิดตัว</div>
+        <div class="plan-name">Member</div>
+        <div class="price-row"><span class="price-old">฿299</span><span class="price-new">฿99</span><span class="price-per">/เดือน</span></div>
+        <div class="price-save">ประหยัด ฿200 · ลด 67%</div>
+        <div class="price-lock">ราคานี้ล็อกไว้ตลอด ไม่ขึ้นราคาย้อนหลัง</div>
+        <div class="price-trial">ทดลองใช้ฟรี 14 วัน ไม่ต้องใส่บัตรเครดิต</div>
+        <ul class="price-feats">
+          <li><div class="ck2"><svg width="10" height="10" viewBox="0 0 10 10" fill="none"><path d="M1.5 5l2.5 2.5L8.5 2" stroke="#16a34a" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>สินค้าและลูกค้าไม่จำกัด</li>
+          <li><div class="ck2"><svg width="10" height="10" viewBox="0 0 10 10" fill="none"><path d="M1.5 5l2.5 2.5L8.5 2" stroke="#16a34a" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>PromptPay QR + ใบเสร็จ A4</li>
+          <li><div class="ck2"><svg width="10" height="10" viewBox="0 0 10 10" fill="none"><path d="M1.5 5l2.5 2.5L8.5 2" stroke="#16a34a" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>ใบกำกับภาษีเต็มรูปแบบ</li>
+          <li><div class="ck2"><svg width="10" height="10" viewBox="0 0 10 10" fill="none"><path d="M1.5 5l2.5 2.5L8.5 2" stroke="#16a34a" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>ส่วนลด ฿ และ %</li>
+          <li><div class="ck2"><svg width="10" height="10" viewBox="0 0 10 10" fill="none"><path d="M1.5 5l2.5 2.5L8.5 2" stroke="#16a34a" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>รายงานยอดขายและประวัติ</li>
+        </ul>
+        <a href="/pos" class="price-btn-paid">ทดลองใช้ฟรี 14 วัน →</a>
+      </div>
+    </div>
+    <p class="price-note">หลังช่วงโปรโมชั่น ราคาปกติ ฿299/เดือน · ผู้สมัครในช่วงนี้ได้ราคา ฿99 ตลอดไป</p>
+  </div>
+</section>
+
+<!-- TESTIMONIALS -->
+<section class="section">
+  <div class="section-inner">
+    <div class="section-center">
+      <h2>เสียงจากผู้ใช้งาน</h2>
+      <p>ร้านค้าทั่วไทยใช้สมใจใบเสร็จออกใบเสร็จทุกวัน</p>
+    </div>
+    <div class="testi-grid">
+      <div class="testi-card">
+        <div class="stars">★★★★★</div>
+        <p class="testi-text">"ใช้งานง่ายมาก ออกใบเสร็จได้เลยโดยไม่ต้องสมัคร QR PromptPay สะดวกมากลูกค้าสแกนจ่ายได้เลย"</p>
+        <div class="testi-author"><div class="testi-av" style="background:#1152ab">ส</div><div><div class="testi-name">สมหญิง ร.</div><div class="testi-role">เจ้าของร้านกาแฟ · กรุงเทพฯ</div></div></div>
+      </div>
+      <div class="testi-card">
+        <div class="stars">★★★★★</div>
+        <p class="testi-text">"เดิมใช้ Excel ทำใบเสร็จ ใช้เวลานานมาก พอมาใช้สมใจใบเสร็จทำได้ใน 30 วินาที ส่งลูกค้าผ่าน LINE ได้เลย"</p>
+        <div class="testi-author"><div class="testi-av" style="background:#059669">ว</div><div><div class="testi-name">วิชัย ป.</div><div class="testi-role">ร้านอุปกรณ์สำนักงาน · ชลบุรี</div></div></div>
+      </div>
+      <div class="testi-card">
+        <div class="stars">★★★★★</div>
+        <p class="testi-text">"ออกใบกำกับภาษีให้ลูกค้าองค์กรได้ง่ายมาก ก่อนหน้านี้ต้องจ้างคนทำ ตอนนี้ทำเองได้เลย ประหยัดมาก"</p>
+        <div class="testi-author"><div class="testi-av" style="background:#7c3aed">น</div><div><div class="testi-name">นิตยา ก.</div><div class="testi-role">ร้านสปา · เชียงใหม่</div></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER CTA -->
+<section class="footer-cta">
+  <div class="footer-cta-inner">
+    <div class="brand-tag">สมใจใบเสร็จ</div>
+    <h2>พร้อมออกใบเสร็จแล้วหรือยัง?</h2>
+    <p>เริ่มใช้งานได้เลย ไม่ต้องสมัคร ไม่ต้องติดตั้ง<br>ใช้งานได้ทันทีบนมือถือของคุณ</p>
+    <a href="/pos" class="btn-primary">เริ่มออกใบเสร็จฟรี →</a>
+    <div class="footer-cta-note">ไม่ต้องสมัคร · ไม่ต้องใส่บัตรเครดิต</div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer id="contact">
+  <div class="footer-inner">
+    <div>
+      <div class="footer-brand-main">สมใจ<span>ใบเสร็จ</span></div>
+      <div class="footer-brand-sub">by ThaiReceipt · somjai.crosspointsol.com</div>
+    </div>
+    <div class="footer-links">
+      <a href="#" class="footer-link">นโยบายความเป็นส่วนตัว</a>
+      <a href="#" class="footer-link">ข้อกำหนดการใช้งาน</a>
+      <a href="mailto:hello@somjai.crosspointsol.com" class="footer-link">hello@somjai.crosspointsol.com</a>
+    </div>
+    <div class="footer-copy">© 2025 สมใจใบเสร็จ · Made in Thailand</div>
+  </div>
+</footer>
+
+<script>
+// Compare table
+const ROWS = [
+  ['PromptPay QR', true, true],
+  ['ใบเสร็จรับเงิน + พิมพ์ A4', true, true],
+  ['ส่วนลดจำนวนเงิน (฿)', true, true],
+  ['สินค้าสูงสุด 10 รายการ', true, false],
+  ['สินค้าไม่จำกัด', false, true],
+  ['ลูกค้าไม่จำกัด', false, true],
+  ['ใบกำกับภาษีเต็มรูปแบบ', false, true],
+  ['ส่วนลดเปอร์เซ็นต์ (%)', false, true],
+  ['รายงานยอดขาย', false, true],
+  ['ประวัติรายการ + พิมพ์ซ้ำ', false, true],
+]
+const CK = `<div class="ck2"><svg width="10" height="10" viewBox="0 0 10 10" fill="none"><path d="M1.5 5l2.5 2.5L8.5 2" stroke="#16a34a" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>`
+const CX = `<div class="cx2"><svg width="8" height="8" viewBox="0 0 8 8" fill="none"><path d="M1.5 1.5l5 5M6.5 1.5l-5 5" stroke="#94a3b8" stroke-width="1.3" stroke-linecap="round"/></svg></div>`
+document.getElementById('compare-rows').innerHTML = ROWS.map((r,i) => `
+  <div class="compare-row" style="${i%2===1?'background:#fafcff':''}">
+    <div class="cr-cell">${r[0]}</div>
+    <div class="cr-cell free-col">${r[1]?CK:CX}</div>
+    <div class="cr-cell paid-col">${r[2]?CK:CX}</div>
+  </div>`).join('')
+
+// Countdown timer
+const target = new Date()
+target.setDate(target.getDate() + 14)
+function tick() {
+  const diff = Math.max(0, target - Date.now())
+  const d = Math.floor(diff/86400000)
+  const h = Math.floor((diff%86400000)/3600000)
+  const m = Math.floor((diff%3600000)/60000)
+  const s = Math.floor((diff%60000)/1000)
+  const pad = n => String(n).padStart(2,'0')
+  document.getElementById('countdown').innerHTML = [
+    [d,'วัน'],[h,'ชม.'],[m,'นาที'],[s,'วินาที']
+  ].map(([v,l],i) => `
+    ${i>0?'<div class="cd-sep">:</div>':''}
+    <div class="cd-unit">
+      <div class="cd-n">${pad(v)}</div>
+      <div class="cd-l">${l}</div>
+    </div>`).join('')
+}
+tick()
+setInterval(tick, 1000)
+</script>
+</body>
+</html>
